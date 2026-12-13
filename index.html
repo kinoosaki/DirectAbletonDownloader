@@ -1,957 +1,1291 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ff66b2" />
     <title>DirectAbletonDownloader (DAD)</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        /* Inline SVG icon helper */
-        .icon { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
-        .icon svg { display:block; }
-    </style>
-    <link rel="icon" href="https://cdn-resources.ableton.com/80bA26cPQ1hEJDFjpUKntxfqdmG3ZykO/static/images/favicon.ico" type="image/vnd.icon">
+    <link rel="icon" href="https://cdn-resources.ableton.com/80bA26cPQ1hEJDFjpUKntxfqdmG3ZykO/static/images/favicon.ico" type="image/vnd.icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Nunito:ital,wght@0,200..900;1,200..900&display=swap" rel="stylesheet" />
     <style>
         :root {
-            --bg: #0a0a0f;
-            --surface: #111118;
-            --surface2: #18181f;
-            --border: rgba(255,255,255,0.07);
-            --accent: #ff4d6d;
-            --accent2: #4daaff;
-            --text: #e8e8f0;
-            --muted: #6b6b80;
-            --selected: #ff4d6d;
-            --mono: 'Space Mono', monospace;
-            --sans: 'Montserrat', sans-serif;
+            --font-head: 'Fredoka', system-ui, sans-serif;
+            --font-body: 'Nunito', system-ui, sans-serif;
+            --bg: #130819;
+            --bg-overlay: rgba(18, 6, 24, 0.56);
+            --surface: rgba(28, 12, 36, 0.84);
+            --tile: rgba(52, 24, 64, 0.86);
+            --tile-hover: rgba(74, 34, 90, 0.96);
+            --text: #fdf2f8;
+            --muted: #d8b4d8;
+            --primary: #ff66b2;
+            --primary-text: #240b1c;
+            --heading: #ffe4f2;
+            --border: rgba(216, 96, 168, 0.38);
+            --chip-a: rgba(144, 48, 96, 0.82);
+            --chip-a-text: #ffe2f0;
+            --chip-b: rgba(66, 32, 84, 0.88);
+            --chip-b-text: #f6d8f2;
         }
 
-    *, *::before, *::after {
-        margin: 0; padding: 0; box-sizing: border-box;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-        background: var(--bg);
-        color: var(--text);
-        font-family: var(--sans);
-        min-height: 100vh;
-        overflow-x: hidden;
-        -webkit-font-smoothing: antialiased;
-    }
-
-    /* Subtle animated grid background */
-    body::before {
-        content: '';
-        position: fixed;
-        inset: 0;
-        background-image:
-            linear-gradient(rgba(77,170,255,0.025) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(77,170,255,0.025) 1px, transparent 1px);
-        background-size: 40px 40px;
-        pointer-events: none;
-        z-index: 0;
-    }
-
-    body::after {
-        content: '';
-        position: fixed;
-        top: -40%;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 700px;
-        height: 700px;
-        background: radial-gradient(circle, rgba(255,77,109,0.08) 0%, transparent 60%);
-        pointer-events: none;
-        z-index: 0;
-    }
-
-    /* ── LAYOUT ── */
-    .page {
-        position: relative;
-        z-index: 1;
-        max-width: 860px;
-        margin: 0 auto;
-        padding: clamp(16px, 4vw, 40px);
-        padding-bottom: 60px;
-    }
-
-    /* ── HEADER ── */
-    header {
-        text-align: center;
-        padding: clamp(32px, 8vw, 72px) 0 clamp(24px, 5vw, 48px);
-        animation: fadeDown 0.6s ease both;
-    }
-
-    .logo-mark {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        font-family: var(--mono);
-        font-size: clamp(0.65rem, 2vw, 0.75rem);
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
-        color: var(--muted);
-        border: 1px solid var(--border);
-        padding: 7px 16px;
-        border-radius: 999px;
-        margin-bottom: 24px;
-    }
-
-    .logo-mark span { color: var(--accent); }
-
-    h1 {
-        font-family: var(--mono);
-        font-size: clamp(1.8rem, 6.5vw, 3.8rem);
-        font-weight: 700;
-        line-height: 1.1;
-        letter-spacing: -0.03em;
-        margin-bottom: 14px;
-    }
-
-    h1 em {
-        font-style: normal;
-        color: var(--accent);
-    }
-
-    .subtitle {
-        font-size: clamp(0.85rem, 2.5vw, 1.05rem);
-        color: var(--muted);
-        font-weight: 300;
-        max-width: 480px;
-        margin: 0 auto;
-        line-height: 1.6;
-    }
-
-    /* ── CARD ── */
-    .card {
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: clamp(20px, 5vw, 36px);
-        margin-bottom: 20px;
-        animation: fadeUp 0.5s ease both;
-    }
-
-    .card:nth-child(2) { animation-delay: 0.1s; }
-    .card:nth-child(3) { animation-delay: 0.2s; }
-    .card:nth-child(4) { animation-delay: 0.3s; }
-
-    .card-label {
-        font-family: var(--mono);
-        font-size: 0.65rem;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        color: var(--muted);
-        margin-bottom: 14px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .card-label::after {
-        content: '';
-        flex: 1;
-        height: 1px;
-        background: var(--border);
-    }
-
-    /* ── PILL SELECTORS (OS / Edition) ── */
-    .pill-group {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-
-    .pill {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        padding: 9px 16px;
-        border-radius: 999px;
-        border: 1px solid var(--border);
-        background: var(--surface2);
-        color: var(--muted);
-        font-family: var(--sans);
-        font-size: clamp(0.78rem, 2vw, 0.88rem);
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.18s ease;
-        white-space: nowrap;
-        user-select: none;
-        flex: 1 1 auto;
-        justify-content: center;
-    }
-
-    .pill:hover {
-        border-color: rgba(77,170,255,0.3);
-        color: var(--text);
-    }
-
-    .pill.active {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #fff;
-    }
-
-    .pill i { font-size: 0.8em; opacity: 0.8; }
-
-    /* OS detection badge */
-    .detect-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.72rem;
-        color: var(--accent2);
-        font-family: var(--mono);
-        margin-top: 10px;
-    }
-
-    .detect-badge::before {
-        content: '';
-        width: 6px; height: 6px;
-        border-radius: 50%;
-        background: var(--accent2);
-        animation: pulse 2s infinite;
-    }
-
-    /* ── VERSION GRID ── */
-    .major-block { margin-bottom: 18px; }
-
-    .major-title {
-        font-family: var(--mono);
-        font-size: 0.72rem;
-        letter-spacing: 0.12em;
-        color: var(--muted);
-        margin-bottom: 10px;
-        text-transform: uppercase;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .major-title::before {
-        content: attr(data-v);
-        font-size: 0.65rem;
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        padding: 2px 7px;
-        border-radius: 4px;
-        color: var(--accent2);
-    }
-
-    .version-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-        gap: 6px;
-    }
-
-    @media (max-width: 400px) {
-        .version-grid { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); }
-    }
-
-    .version-chip {
-        font-family: var(--mono);
-        font-size: clamp(0.62rem, 1.8vw, 0.72rem);
-        padding: 8px 6px;
-        border-radius: 8px;
-        border: 1px solid var(--border);
-        background: var(--surface2);
-        color: var(--muted);
-        text-align: center;
-        cursor: pointer;
-        transition: all 0.15s ease;
-        user-select: none;
-    }
-
-    .version-chip:hover {
-        border-color: rgba(255,77,109,0.35);
-        color: var(--text);
-        transform: translateY(-1px);
-    }
-
-    .version-chip.selected {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #fff;
-        font-weight: 700;
-        box-shadow: 0 4px 16px rgba(255,77,109,0.3);
-    }
-
-    /* ── CUSTOM VERSION ── */
-    .custom-row {
-        display: flex;
-        gap: 10px;
-        align-items: stretch;
-    }
-
-    .custom-input {
-        flex: 1;
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        color: var(--text);
-        font-family: var(--mono);
-        font-size: 0.9rem;
-        padding: 12px 16px;
-        transition: border-color 0.2s;
-        min-width: 0;
-    }
-
-    .custom-input::placeholder { color: var(--muted); font-size: 0.82rem; }
-
-    .custom-input:focus {
-        outline: none;
-        border-color: var(--accent2);
-        box-shadow: 0 0 0 3px rgba(77,170,255,0.15);
-    }
-
-    .custom-input.confirmed {
-        border-color: var(--accent2);
-        box-shadow: 0 0 0 3px rgba(77,170,255,0.15);
-    }
-
-    .use-btn {
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        color: var(--accent2);
-        font-family: var(--mono);
-        font-size: 0.75rem;
-        padding: 0 16px;
-        cursor: pointer;
-        transition: all 0.18s ease;
-        white-space: nowrap;
-        letter-spacing: 0.05em;
-    }
-
-    .use-btn:hover {
-        background: rgba(77,170,255,0.1);
-        border-color: rgba(77,170,255,0.3);
-    }
-
-    .custom-hint {
-        font-size: 0.75rem;
-        color: var(--muted);
-        margin-top: 9px;
-    }
-
-    /* ── DOWNLOAD BUTTON ── */
-    .download-btn {
-        width: 100%;
-        padding: clamp(14px, 3vw, 18px) 24px;
-        font-family: var(--mono);
-        font-size: clamp(0.85rem, 2.5vw, 1rem);
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        background: var(--accent);
-        color: #fff;
-        border: none;
-        border-radius: 12px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
-        transition: all 0.2s ease;
-        box-shadow: 0 8px 32px rgba(255,77,109,0.25);
-        position: relative;
-        overflow: hidden;
-        margin-top: 8px;
-    }
-
-    .download-btn::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%);
-    }
-
-    .download-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 14px 40px rgba(255,77,109,0.4);
-    }
-
-    .download-btn:active { transform: translateY(1px); }
-
-    .download-btn i { font-size: 1em; }
-
-    /* ── RESULT BOX ── */
-    .result-box {
-        display: none;
-        background: var(--surface);
-        border: 1px solid rgba(77,170,255,0.2);
-        border-radius: 14px;
-        padding: clamp(18px, 4vw, 28px);
-        margin-top: 20px;
-        animation: fadeUp 0.35s ease both;
-    }
-
-    .result-box.visible { display: block; }
-
-    .result-label {
-        font-family: var(--mono);
-        font-size: 0.65rem;
-        letter-spacing: 0.18em;
-        color: var(--muted);
-        text-transform: uppercase;
-        margin-bottom: 14px;
-    }
-
-    .result-link-wrap {
-        background: var(--surface2);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        padding: 14px 18px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
-    .result-link-wrap i {
-        color: var(--accent2);
-        font-size: 1.1rem;
-        flex-shrink: 0;
-    }
-
-    .result-link {
-        color: var(--accent2);
-        font-family: var(--mono);
-        font-size: clamp(0.65rem, 2vw, 0.8rem);
-        text-decoration: none;
-        flex: 1;
-        word-break: break-all;
-        line-height: 1.5;
-        transition: color 0.2s;
-    }
-
-    .result-link:hover { color: var(--accent); }
-
-    .result-name {
-        font-size: clamp(0.82rem, 2.3vw, 0.95rem);
-        color: var(--text);
-        font-weight: 500;
-        margin-bottom: 10px;
-    }
-
-    .result-note {
-        font-size: 0.75rem;
-        color: var(--muted);
-        margin-top: 12px;
-        display: flex;
-        align-items: flex-start;
-        gap: 7px;
-    }
-
-    .result-note i { color: var(--accent2); margin-top: 2px; flex-shrink: 0; }
-
-    /* ── DISCLAIMER ── */
-    .disclaimer {
-        background: var(--surface2);
-        border-left: 3px solid var(--accent2);
-        border-radius: 0 10px 10px 0;
-        padding: 14px 18px;
-        font-size: clamp(0.75rem, 2vw, 0.82rem);
-        color: var(--muted);
-        line-height: 1.65;
-    }
-
-    .disclaimer strong { color: var(--accent2); }
-
-    /* ── FOOTER ── */
-    footer {
-        text-align: center;
-        padding-top: 32px;
-        color: var(--muted);
-        font-size: 0.78rem;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 14px;
-    }
-
-    .gh-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        color: var(--muted);
-        text-decoration: none;
-        border: 1px solid var(--border);
-        padding: 8px 18px;
-        border-radius: 999px;
-        font-size: 0.8rem;
-        transition: all 0.2s;
-    }
-
-    .gh-link:hover {
-        color: var(--text);
-        border-color: rgba(255,255,255,0.15);
-        background: var(--surface2);
-    }
-
-    /* ── ANIMATIONS ── */
-    @keyframes fadeDown {
-        from { opacity: 0; transform: translateY(-20px); }
-        to   { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes fadeUp {
-        from { opacity: 0; transform: translateY(16px); }
-        to   { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes pulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.3; }
-    }
-
-    /* ── SCROLL for version list ── */
-    .version-scroll-area {
-        max-height: 320px;
-        overflow-y: auto;
-        padding-right: 4px;
-        scrollbar-width: thin;
-        scrollbar-color: var(--surface2) transparent;
-    }
-
-    .version-scroll-area::-webkit-scrollbar { width: 5px; }
-    .version-scroll-area::-webkit-scrollbar-track { background: transparent; }
-    .version-scroll-area::-webkit-scrollbar-thumb {
-        background: var(--surface2);
-        border-radius: 99px;
-    }
-
-    /* Kinosaki theme: midnight wallpaper, frosted blue cards, and coral details. */
-    :root {
-        --bg: #07112d;
-        --surface: rgba(8, 20, 48, 0.82);
-        --surface2: rgba(20, 39, 79, 0.86);
-        --border: rgba(117, 151, 229, 0.38);
-        --accent: #ff786c;
-        --accent2: #9bb8f5;
-        --text: #edf1ff;
-        --muted: #b9c8ec;
-        --selected: #ff786c;
-    }
-
-    body {
-        font-family: 'Montserrat', system-ui, sans-serif;
-        background-color: var(--bg);
-        background-image: linear-gradient(rgba(5, 12, 34, 0.56), rgba(5, 12, 34, 0.56)), url('./wallhaven-3q2rqd.jpg');
-        background-size: cover;
-        background-position: center;
-        background-attachment: fixed;
-        background-repeat: no-repeat;
-        color: var(--text);
-    }
-
-    body::before { display: none; }
-    body::after { background: radial-gradient(circle, rgba(255, 120, 108, 0.14) 0%, transparent 66%); }
-    .page { max-width: 780px; }
-
-    .logo-mark {
-        color: var(--text);
-        border-color: var(--border);
-        background: rgba(8, 20, 48, 0.62);
-        backdrop-filter: blur(14px);
-    }
-
-    .logo-mark span, h1 em { color: var(--accent); }
-    h1 { font-family: 'Montserrat', system-ui, sans-serif; color: #fff0dd; }
-    .subtitle { color: var(--muted); font-weight: 400; }
-
-    .card {
-        position: relative;
-        background: var(--surface);
-        border-color: var(--border);
-        border-radius: 24px;
-        backdrop-filter: blur(16px);
-        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.24);
-        transition: background 0.35s ease, border-color 0.35s ease, transform 0.25s ease;
-    }
-
-    .card::before {
-        content: '';
-        position: absolute;
-        inset: -1px;
-        border-radius: inherit;
-        padding: 1px;
-        background: radial-gradient(180px circle at var(--mouse-x, -999px) var(--mouse-y, -999px), rgba(255, 120, 108, 0.9), rgba(255, 120, 108, 0.18) 50%, transparent 100%);
-        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-        -webkit-mask-composite: xor;
-        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-        mask-composite: exclude;
-        pointer-events: none;
-        opacity: 0;
-        transition: opacity 0.35s ease;
-        z-index: 3;
-    }
-
-    .card:hover::before { opacity: 1; }
-    .card-label { color: var(--accent); }
-    .card-label::after { background: var(--border); }
-
-    .pill, .version-chip, .custom-input, .use-btn, .result-link-wrap {
-        background: var(--surface2);
-        border-color: var(--border);
-        color: var(--text);
-    }
-
-    .pill { color: #dce7ff; }
-    .pill:hover { filter: brightness(1.15); }
-    .version-chip:hover { border-color: rgba(255, 120, 108, 0.55); color: #fff0dd; }
-
-    .pill.active, .version-chip.selected {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #211b2c;
-        box-shadow: 0 6px 20px rgba(255, 120, 108, 0.25);
-    }
-
-    .detect-badge, .major-title::before, .result-link-wrap i, .result-link,
-    .result-note i { color: var(--accent); }
-    .detect-badge::before { background: var(--accent); }
-    .major-title::before { background: var(--surface2); border-color: var(--border); }
-
-    .custom-input:focus, .custom-input.confirmed {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px rgba(255, 120, 108, 0.16);
-    }
-
-    .use-btn { color: var(--accent); }
-    .use-btn:hover { background: rgba(255, 120, 108, 0.12); border-color: var(--accent); }
-
-    .download-btn {
-        background: var(--accent);
-        color: #211b2c;
-        border-radius: 16px;
-        box-shadow: 0 10px 30px rgba(255, 120, 108, 0.28);
-    }
-
-    .download-btn:hover { box-shadow: 0 14px 36px rgba(255, 120, 108, 0.38); }
-
-    .result-box {
-        background: var(--surface);
-        border-color: var(--border);
-        border-radius: 20px;
-        backdrop-filter: blur(16px);
-    }
-
-    .result-link:hover { color: #fff0dd; }
-
-    .disclaimer {
-        background: var(--surface2);
-        border-left-color: var(--accent);
-        color: var(--muted);
-    }
-
-    .disclaimer strong { color: var(--accent); }
-    .gh-link { border-color: var(--border); color: var(--muted); background: var(--surface); backdrop-filter: blur(12px); }
-    .gh-link:hover { color: var(--text); border-color: var(--accent); background: var(--surface2); }
-
-    ::selection { background: rgba(168, 57, 43, 0.2); color: var(--text); }
-
-    @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after { animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
-    }
-</style>
-
+        html.light {
+            --bg: #fceef7;
+            --bg-overlay: rgba(250, 232, 246, 0.72);
+            --surface: rgba(255, 246, 252, 0.88);
+            --tile: rgba(244, 220, 238, 0.94);
+            --tile-hover: rgba(235, 202, 228, 0.98);
+            --text: #2b102c;
+            --muted: #6d456b;
+            --primary: #c22575;
+            --primary-text: #ffffff;
+            --heading: #5a1448;
+            --border: rgba(168, 68, 128, 0.38);
+            --chip-a: rgba(255, 212, 234, 0.94);
+            --chip-a-text: #781848;
+            --chip-b: rgba(232, 212, 242, 0.95);
+            --chip-b-text: #481848;
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            color: var(--text);
+            background-color: var(--bg);
+            background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)), url('./wallpaper.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            transition: color .5s ease, background-color .5s ease;
+        }
+
+        body.wallpaper-only {
+            background-image: url('./wallpaper.jpg');
+        }
+
+        h1, h2, h3, .card-label, .pill, .version-chip, .major-title,
+        .detect-badge, .use-btn, .download-btn, .result-label, .gh-link {
+            font-family: var(--font-head);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ── SAKURA CANVAS ── */
+        #sakuraCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── ANIMATIONS & SPRING ── */
+        @keyframes fade-up {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .fade-up {
+            animation: fade-up .5s cubic-bezier(0.2, 0, 0, 1) backwards;
+        }
+
+        .spring {
+            transition: transform .35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        border-color .2s,
+                        background .2s,
+                        box-shadow .2s,
+                        filter .2s;
+        }
+
+        /* ── GLOW BUTTONS ── */
+        :where(.glow-btn) {
+            position: relative;
+        }
+
+        .glow-btn {
+            overflow: hidden;
+            transition: transform .3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                        border-color .06s ease-out,
+                        background .08s ease-out,
+                        box-shadow .06s ease-out,
+                        color .2s ease;
+        }
+
+        .glow-btn > * {
+            position: relative;
+            z-index: 3;
+        }
+
+        .glow-btn::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: radial-gradient(
+                120px circle at var(--btn-x, -999px) var(--btn-y, -999px),
+                color-mix(in srgb, var(--primary) 60%, transparent) 0%,
+                color-mix(in srgb, var(--primary) 22%, transparent) 48%,
+                transparent 78%
+            );
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.06s ease-out;
+            z-index: 2;
+        }
+
+        .glow-btn::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: radial-gradient(
+                140px circle at var(--btn-x, -999px) var(--btn-y, -999px),
+                color-mix(in srgb, var(--primary) 14%, transparent) 0%,
+                color-mix(in srgb, var(--primary) 5%, transparent) 50%,
+                transparent 80%
+            );
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.06s ease-out;
+            z-index: 1;
+        }
+
+        .glow-btn:hover {
+            border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+            box-shadow: 0 0 18px color-mix(in srgb, var(--primary) 26%, transparent);
+        }
+
+        .glow-btn:hover::before,
+        .glow-btn:hover::after {
+            opacity: 1;
+        }
+
+        /* ── FLOATING CORNER CONTROLS ── */
+        .corner-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--primary);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .corner-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .corner-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .theme-toggle-btn {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 50;
+        }
+
+        .wallpaper-controls {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media (min-width: 1024px) {
+            .theme-toggle-btn {
+                top: 24px;
+                right: 24px;
+            }
+        }
+
+        /* ── LAYOUT ── */
+        .page {
+            position: relative;
+            z-index: 10;
+            max-width: 820px;
+            margin: 0 auto;
+            padding: clamp(24px, 4vw, 44px) clamp(16px, 4vw, 32px) 88px;
+        }
+
+        /* ── HEADER ── */
+        header {
+            text-align: center;
+            padding: clamp(24px, 6vw, 52px) 0 clamp(24px, 4vw, 36px);
+        }
+
+        h1 {
+            font-size: clamp(2rem, 6.5vw, 3.6rem);
+            font-weight: 700;
+            line-height: 1.08;
+            letter-spacing: -0.02em;
+            color: var(--heading);
+            margin-bottom: 12px;
+        }
+
+        h1 em {
+            font-style: normal;
+            color: var(--primary);
+        }
+
+        .subtitle {
+            font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+            color: var(--muted);
+            font-weight: 500;
+            max-width: 480px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* ── CARDS ── */
+        .card {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: clamp(20px, 4vw, 28px);
+            margin-bottom: 20px;
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            transition: translate 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+                        box-shadow 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+                        background 0.35s ease,
+                        border-color 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card:hover {
+            translate: 0 -3px;
+            border-color: color-mix(in srgb, var(--primary) 65%, transparent);
+            box-shadow: 0 22px 44px color-mix(in srgb, var(--primary) 22%, rgba(0, 0, 0, 0.45));
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            border-radius: inherit;
+            padding: 1px;
+            background: radial-gradient(
+                180px circle at var(--mouse-x, -999px) var(--mouse-y, -999px),
+                color-mix(in srgb, var(--primary) 85%, transparent) 0%,
+                color-mix(in srgb, var(--primary) 25%, transparent) 50%,
+                transparent 100%
+            );
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            z-index: 3;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-label svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        .card-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ── PILL SELECTORS (OS / Edition) ── */
+        .pill-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pill {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            border-radius: 16px;
+            border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+            background: var(--tile);
+            color: var(--chip-b-text);
+            font-size: clamp(0.86rem, 2vw, 0.96rem);
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            user-select: none;
+            flex: 1 1 auto;
+        }
+
+        .pill svg {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+            fill: currentColor;
+        }
+
+        .pill:hover {
+            background: var(--tile-hover);
+            transform: translateY(-2px);
+        }
+
+        .pill.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--primary-text);
+            box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 32%, transparent);
+        }
+
+        .pill.active:hover {
+            background: var(--primary);
+            filter: brightness(1.06);
+        }
+
+        /* OS detection badge */
+        .detect-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: var(--primary);
+            background: var(--tile);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 4px 11px;
+            margin-top: 12px;
+        }
+
+        .detect-badge::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        /* ── VERSION GRID ── */
+        .major-block {
+            margin-bottom: 18px;
+        }
+
+        .major-block:last-child {
+            margin-bottom: 4px;
+        }
+
+        .major-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--heading);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .major-title::before {
+            content: attr(data-v);
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: var(--chip-a);
+            border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+            padding: 2px 9px;
+            border-radius: 999px;
+            color: var(--chip-a-text);
+        }
+
+        .version-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+            gap: 8px;
+        }
+
+        @media (max-width: 400px) {
+            .version-grid {
+                grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            }
+        }
+
+        .version-chip {
+            font-size: clamp(0.74rem, 1.8vw, 0.82rem);
+            font-weight: 600;
+            padding: 8px 6px;
+            border-radius: 12px;
+            border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+            background: var(--tile);
+            color: var(--chip-b-text);
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .version-chip:hover {
+            background: var(--tile-hover);
+            transform: translateY(-2px);
+        }
+
+        .version-chip.selected {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--primary-text);
+            font-weight: 700;
+            box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 32%, transparent);
+        }
+
+        .version-chip.selected:hover {
+            background: var(--primary);
+            filter: brightness(1.06);
+        }
+
+        /* ── CUSTOM VERSION ── */
+        .custom-row {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .custom-input {
+            flex: 1;
+            background: var(--tile);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 0.92rem;
+            font-weight: 600;
+            padding: 12px 16px;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            min-width: 0;
+        }
+
+        .custom-input::placeholder {
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        .custom-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+        }
+
+        .custom-input.confirmed {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+        }
+
+        .use-btn {
+            background: var(--tile);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--primary);
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0 18px;
+            cursor: pointer;
+            white-space: nowrap;
+            letter-spacing: 0.05em;
+        }
+
+        .use-btn:hover {
+            background: var(--tile-hover);
+            transform: translateY(-2px);
+        }
+
+        .custom-hint {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 9px;
+        }
+
+        /* ── DOWNLOAD BUTTON ── */
+        .download-btn {
+            width: 100%;
+            padding: clamp(14px, 3vw, 18px) 24px;
+            font-size: clamp(0.92rem, 2.5vw, 1.08rem);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            background: var(--primary);
+            color: var(--primary-text);
+            border: 1px solid var(--primary);
+            border-radius: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 12px 32px color-mix(in srgb, var(--primary) 30%, transparent);
+            margin-top: 6px;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+            box-shadow: 0 16px 38px color-mix(in srgb, var(--primary) 40%, transparent);
+        }
+
+        .download-btn:active {
+            transform: translateY(1px);
+        }
+
+        .download-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* ── RESULT BOX ── */
+        .result-box {
+            display: none;
+            margin-top: 20px;
+            margin-bottom: 0;
+        }
+
+        .result-box.visible {
+            display: block;
+            animation: fade-up .4s cubic-bezier(0.2, 0, 0, 1) backwards;
+        }
+
+        .result-link-wrap {
+            background: var(--tile);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .result-link-wrap svg {
+            color: var(--primary);
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .result-link {
+            color: var(--primary);
+            font-family: var(--font-body);
+            font-weight: 700;
+            font-size: clamp(0.75rem, 2vw, 0.88rem);
+            text-decoration: none;
+            flex: 1;
+            word-break: break-all;
+            line-height: 1.5;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .result-link:hover {
+            opacity: 0.85;
+            text-decoration: underline;
+        }
+
+        .result-name {
+            font-family: var(--font-head);
+            font-size: clamp(0.95rem, 2.3vw, 1.08rem);
+            color: var(--heading);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .result-note {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.5;
+        }
+
+        .result-note svg {
+            color: var(--primary);
+            width: 15px;
+            height: 15px;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        /* ── DISCLAIMER ── */
+        .disclaimer {
+            background: var(--tile);
+            border-left: 3px solid var(--primary);
+            border-radius: 0 16px 16px 0;
+            padding: 14px 18px;
+            font-size: clamp(0.82rem, 2vw, 0.9rem);
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        .disclaimer strong {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            text-align: center;
+            padding-top: 32px;
+            color: var(--muted);
+            font-size: 0.82rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        footer a.credit-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a.credit-link:hover {
+            text-decoration: underline;
+        }
+
+        .gh-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--chip-b-text);
+            text-decoration: none;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .gh-link svg {
+            width: 17px;
+            height: 17px;
+            fill: var(--primary);
+        }
+
+        .gh-link:hover {
+            background: var(--tile-hover);
+            transform: translateY(-2px);
+        }
+
+        /* ── SCROLL for version list ── */
+        .version-scroll-area {
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 6px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        .version-scroll-area::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .version-scroll-area::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .version-scroll-area::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 999px;
+        }
+
+        ::selection {
+            background: color-mix(in srgb, var(--primary) 28%, transparent);
+            color: var(--text);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
 </head>
 <body>
-<div class="page">
 
-<!-- HEADER -->
-<header>
-    <h1>Direct<em>Ableton</em><br>Downloader</h1>
-    <p class="subtitle">Direct installer links from Ableton's servers.</p>
-</header>
+    <!-- Sakura Petals Falling Canvas -->
+    <canvas id="sakuraCanvas"></canvas>
 
-<!-- DISCLAIMER -->
-<div class="card" style="animation-delay:0s">
-    <div class="card-label"><i class="fas fa-circle-info"></i> Notice</div>
-    <p class="disclaimer">
-        <strong>Not piracy.</strong> This tool constructs direct download links for official Ableton Live installers served from Ableton's own CDN. No activation is included, however a valid license is still required.
-    </p>
-</div>
+    <!-- Theme toggle -->
+    <button id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle color theme"
+        class="glow-btn spring corner-btn theme-toggle-btn">
+        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg id="iconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+    </button>
 
-<!-- OS SELECTION -->
-<div class="card" style="animation-delay:0.08s">
-    <div class="card-label"><i class="fas fa-desktop"></i> Operating System</div>
-    <div class="pill-group" id="os-group">
-        <button class="pill active" data-os="windows"><i class="fab fa-windows"></i> Windows</button>
-        <button class="pill" data-os="mac_arm"><i class="fab fa-apple"></i> macOS Apple Silicon</button>
-    </div>
-    <div class="detect-badge" id="detect-badge">Detecting your OS…</div>
-</div>
+    <div class="page">
+        <!-- HEADER -->
+        <header class="fade-up">
+            <h1>Direct<em>Ableton</em><br>Downloader</h1>
+            <p class="subtitle">Direct installer links from Ableton's servers.</p>
+        </header>
 
-<!-- EDITION SELECTION -->
-<div class="card" style="animation-delay:0.16s">
-    <div class="card-label"><i class="fas fa-layer-group"></i> Edition</div>
-    <div class="pill-group" id="edition-group">
-        <button class="pill active" data-edition="suite">Suite</button>
-        <button class="pill" data-edition="standard">Standard</button>
-        <button class="pill" data-edition="intro">Intro</button>
-        <button class="pill" data-edition="lite">Lite</button>
-    </div>
-</div>
-
-<!-- VERSION SELECTION -->
-<div class="card" style="animation-delay:0.24s">
-    <div class="card-label"><i class="fas fa-tag"></i> Version</div>
-
-    <div class="version-scroll-area" id="version-scroll">
-        <!-- injected by JS -->
-    </div>
-
-    <!-- Custom -->
-    <div style="margin-top: 18px;">
-        <div class="card-label" style="margin-bottom: 10px;"><i class="fas fa-pen"></i> Custom Version</div>
-        <div class="custom-row">
-            <input class="custom-input" id="custom-input" type="text" placeholder="e.g. 12.3.1" autocomplete="off">
-            <button class="use-btn" id="use-custom-btn">USE THIS</button>
+        <!-- DISCLAIMER -->
+        <div class="card fade-up" style="animation-delay:0.06s">
+            <div class="card-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+                Notice
+            </div>
+            <p class="disclaimer">
+                <strong>Not piracy.</strong> This tool constructs direct download links for official Ableton Live installers served from Ableton's own CDN. No activation is included, however a valid license is still required.
+            </p>
         </div>
-        <p class="custom-hint">Format: Major.Minor.Patch for any version not listed above</p>
+
+        <!-- OS SELECTION -->
+        <div class="card fade-up" style="animation-delay:0.12s">
+            <div class="card-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                </svg>
+                Operating System
+            </div>
+            <div class="pill-group" id="os-group">
+                <button class="pill glow-btn spring active" type="button" data-os="windows">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 3.449 9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/></svg>
+                    <span>Windows</span>
+                </button>
+                <button class="pill glow-btn spring" type="button" data-os="mac_arm">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.78-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/></svg>
+                    <span>macOS Apple Silicon</span>
+                </button>
+            </div>
+            <div class="detect-badge" id="detect-badge">Detecting your OS…</div>
+        </div>
+
+        <!-- EDITION SELECTION -->
+        <div class="card fade-up" style="animation-delay:0.18s">
+            <div class="card-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+                </svg>
+                Edition
+            </div>
+            <div class="pill-group" id="edition-group">
+                <button class="pill glow-btn spring active" type="button" data-edition="suite"><span>Suite</span></button>
+                <button class="pill glow-btn spring" type="button" data-edition="standard"><span>Standard</span></button>
+                <button class="pill glow-btn spring" type="button" data-edition="intro"><span>Intro</span></button>
+                <button class="pill glow-btn spring" type="button" data-edition="lite"><span>Lite</span></button>
+            </div>
+        </div>
+
+        <!-- VERSION SELECTION -->
+        <div class="card fade-up" style="animation-delay:0.24s">
+            <div class="card-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>
+                </svg>
+                Version
+            </div>
+
+            <div class="version-scroll-area" id="version-scroll">
+                <!-- injected by JS -->
+            </div>
+
+            <!-- Custom -->
+            <div style="margin-top: 18px;">
+                <div class="card-label" style="margin-bottom: 10px;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                    </svg>
+                    Custom Version
+                </div>
+                <div class="custom-row">
+                    <input class="custom-input" id="custom-input" type="text" placeholder="e.g. 12.3.1" autocomplete="off" />
+                    <button class="use-btn glow-btn spring" type="button" id="use-custom-btn"><span>USE THIS</span></button>
+                </div>
+                <p class="custom-hint">Format: Major.Minor.Patch for any version not listed above</p>
+            </div>
+        </div>
+
+        <!-- DOWNLOAD BUTTON -->
+        <button class="download-btn glow-btn spring fade-up" style="animation-delay:0.3s" type="button" id="dl-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Generate Download Link</span>
+        </button>
+
+        <!-- RESULT -->
+        <div class="card result-box" id="result-box">
+            <div class="card-label result-label">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                Your download link
+            </div>
+            <div class="result-name" id="result-name"></div>
+            <div class="result-link-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                </svg>
+                <a class="result-link" id="result-link" target="_blank" rel="noopener">—</a>
+            </div>
+            <p class="result-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+                </svg>
+                <span>If the download doesn't start automatically, click the link above. The file is served directly from Ableton's CDN.</span>
+            </p>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="fade-up" style="animation-delay:0.34s">
+            <a class="gh-link glow-btn spring" href="https://github.com/kinoosaki/DirectAbletonDownloader/" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                <span>View on GitHub</span>
+            </a>
+            <p>Based on <a class="credit-link" href="https://github.com/devilAPI/StaticAbletonDownloader" target="_blank" rel="noopener">StaticAbletonDownloader by devilAPI</a></p>
+        </footer>
     </div>
-</div>
 
-<!-- DOWNLOAD BUTTON -->
-<button class="download-btn" id="dl-btn">
-    <i class="fas fa-download"></i> Generate Download Link
-</button>
-
-<!-- RESULT -->
-<div class="result-box" id="result-box">
-    <div class="result-label"><i class="fas fa-link"></i> Your download link</div>
-    <div class="result-name" id="result-name"></div>
-    <div class="result-link-wrap">
-        <i class="fas fa-file-zipper"></i>
-        <a class="result-link" id="result-link" target="_blank" rel="noopener">—</a>
+    <!-- Wallpaper Controls -->
+    <div class="wallpaper-controls">
+        <a href="./wallpaper.jpg" download
+            class="glow-btn spring corner-btn"
+            aria-label="Download wallpaper" title="Download wallpaper">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>
+            </svg>
+        </a>
+        <button id="wallpaperToggle" type="button" aria-label="Show wallpaper only" title="Show wallpaper only"
+            class="glow-btn spring corner-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+            </svg>
+        </button>
     </div>
-    <p class="result-note">
-        <i class="fas fa-circle-info"></i>
-        If the download doesn't start automatically, click the link above. The file is served directly from Ableton's CDN.
-    </p>
-</div>
 
-<!-- FOOTER -->
-<footer>
-    <a class="gh-link" href="https://github.com/kinoosaki/DirectAbletonDownloader/" target="_blank" rel="noopener">
-        <i class="fab fa-github"></i> View on GitHub
-    </a>
-    <p>Based on <a href="https://github.com/devilAPI/StaticAbletonDownloader" target="_blank" rel="noopener" style="color: var(--muted);">StaticAbletonDownloader by devilAPI</a></p>
-</footer>
+    <script>
+        // ── DATA ──────────────────────────────────────────────────────────────────────
+        const versions = [
+            "12.4.17","12.4.16","12.4.15","12.4.7","12.4.6","12.4.5","12.4.4","12.4.3","12.4.2","12.4.1","12.4","12.3.8","12.3.7","12.3.6","12.3.5","12.3.2","12.3.1","12.3","12.2.7","12.2.6","12.2.5","12.2.2","12.2.1","12.2",
+            "12.1.11","12.1.10","12.1.9","12.1.8","12.1.7","12.1.6","12.1.5","12.1.4","12.1.3",
+            "12.1.2","12.1.1","12.1","12.0.25","12.0.20","12.0.12","12.0.11","12.0.10","12.0.9",
+            "12.0.8","12.0.7","12.0.6","12.0.5","12.0.4","12.0.3","12.0.2","12.0.1","12.0",
+            "11.3.42","11.3.35","11.3.30","11.3.20","11.3.13","11.3.12","11.3.11","11.3.10",
+            "11.3.4","11.3.3","11.3.2","11.2.11","11.2.10","11.2.7","11.2.6","11.2.5","11.2",
+            "11.1.5","11.1.1","11.1","11.0.12","11.0.11","11.0.10","11.0.6","11.0.5","11.0.2",
+            "11.0.1","11.0","10.1.30","10.1.25","10.1.18","10.1.17","10.1.15","10.1.14","10.1.13",
+            "10.1.9","10.1.7","10.1.6","10.1.5","10.1.4","10.1.3","10.1.2","10.1.1","10.1",
+            "10.0.6","10.0.5","10.0.4","10.0.3","10.0.2","10.0.1","10.0",
+            "9.7.7","9.7.6","9.7.5","9.7.4","9.7.3","9.7.2","9.7.1","9.7","9.6.2","9.6.1","9.6",
+            "9.5","9.2.3","9.2.2","9.2.1","9.2","9.1.10","9.1.9","9.1.8","9.1.7","9.1.6","9.1.5",
+            "9.1.4","9.1.3","9.1.2","9.1","9.0.6","9.0.5","9.0.4","9.0.3","9.0.2","9.0.1"
+        ];
 
-</div>
+        // ── STATE ─────────────────────────────────────────────────────────────────────
+        let selectedOS      = 'windows';
+        let selectedEdition = 'suite';
+        let selectedVersion = null; // null = use custom
+        let customVersionConfirmed = false;
 
-<script>
-// ── DATA ──────────────────────────────────────────────────────────────────────
-const versions = [
-    "12.4.16","12.4.15","12.4.7","12.4.6","12.4.5","12.4.4","12.4.3","12.4.2","12.4.1","12.4","12.3.8","12.3.7","12.3.6","12.3.5","12.3.2","12.3.1","12.3","12.2.7","12.2.6","12.2.5","12.2.2","12.2.1","12.2",
-    "12.1.11","12.1.10","12.1.9","12.1.8","12.1.7","12.1.6","12.1.5","12.1.4","12.1.3",
-    "12.1.2","12.1.1","12.1","12.0.25","12.0.20","12.0.12","12.0.11","12.0.10","12.0.9",
-    "12.0.8","12.0.7","12.0.6","12.0.5","12.0.4","12.0.3","12.0.2","12.0.1","12.0",
-    "11.3.42","11.3.35","11.3.30","11.3.20","11.3.13","11.3.12","11.3.11","11.3.10",
-    "11.3.4","11.3.3","11.3.2","11.2.11","11.2.10","11.2.7","11.2.6","11.2.5","11.2",
-    "11.1.5","11.1.1","11.1","11.0.12","11.0.11","11.0.10","11.0.6","11.0.5","11.0.2",
-    "11.0.1","11.0","10.1.30","10.1.25","10.1.18","10.1.17","10.1.15","10.1.14","10.1.13",
-    "10.1.9","10.1.7","10.1.6","10.1.5","10.1.4","10.1.3","10.1.2","10.1.1","10.1",
-    "10.0.6","10.0.5","10.0.4","10.0.3","10.0.2","10.0.1","10.0",
-    "9.7.7","9.7.6","9.7.5","9.7.4","9.7.3","9.7.2","9.7.1","9.7","9.6.2","9.6.1","9.6",
-    "9.5","9.2.3","9.2.2","9.2.1","9.2","9.1.10","9.1.9","9.1.8","9.1.7","9.1.6","9.1.5",
-    "9.1.4","9.1.3","9.1.2","9.1","9.0.6","9.0.5","9.0.4","9.0.3","9.0.2","9.0.1"
-];
+        // ── VERSION COMPARE ───────────────────────────────────────────────────────────
+        function cmpVer(a, b) {
+            const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
+            for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+                const d = (pa[i] || 0) - (pb[i] || 0);
+                if (d) return d;
+            }
+            return 0;
+        }
 
-// ── STATE ─────────────────────────────────────────────────────────────────────
-let selectedOS      = 'windows';
-let selectedEdition = 'suite';
-let selectedVersion = null; // null = use custom
-let customVersionConfirmed = false;
-
-// ── VERSION COMPARE ───────────────────────────────────────────────────────────
-function cmpVer(a, b) {
-    const pa = a.split('.').map(Number), pb = b.split('.').map(Number);
-    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-        const d = (pa[i]||0) - (pb[i]||0);
-        if (d) return d;
-    }
-    return 0;
-}
-
-// Sort descending
-versions.sort((a,b) => {
-    const [amaj, amin=0, apatch=0] = a.split('.').map(Number);
-    const [bmaj, bmin=0, bpatch=0] = b.split('.').map(Number);
-    return bmaj - amaj || bmin - amin || bpatch - apatch;
-});
-
-// ── BUILD VERSION UI ──────────────────────────────────────────────────────────
-function buildVersionUI() {
-    const scroll = document.getElementById('version-scroll');
-    scroll.innerHTML = '';
-
-    const grouped = {};
-    versions.forEach(v => {
-        const maj = v.split('.')[0];
-        (grouped[maj] = grouped[maj] || []).push(v);
-    });
-
-    const majors = Object.keys(grouped).sort((a,b) => b-a);
-
-    majors.forEach(maj => {
-        const block = document.createElement('div');
-        block.className = 'major-block';
-
-        const title = document.createElement('div');
-        title.className = 'major-title';
-        title.setAttribute('data-v', maj + '.x');
-        title.textContent = 'Live ' + maj;
-        block.appendChild(title);
-
-        const grid = document.createElement('div');
-        grid.className = 'version-grid';
-
-        grouped[maj].forEach(v => {
-            const chip = document.createElement('div');
-            chip.className = 'version-chip';
-            chip.textContent = v;
-            chip.dataset.version = v;
-            chip.addEventListener('click', () => selectVersion(v, chip));
-            grid.appendChild(chip);
+        // Sort descending
+        versions.sort((a, b) => {
+            const [amaj, amin = 0, apatch = 0] = a.split('.').map(Number);
+            const [bmaj, bmin = 0, bpatch = 0] = b.split('.').map(Number);
+            return bmaj - amaj || bmin - amin || bpatch - apatch;
         });
 
-        block.appendChild(grid);
-        scroll.appendChild(block);
-    });
+        // ── BUILD VERSION UI ──────────────────────────────────────────────────────────
+        function buildVersionUI() {
+            const scroll = document.getElementById('version-scroll');
+            scroll.innerHTML = '';
 
-    // Auto-select first
-    const first = scroll.querySelector('.version-chip');
-    if (first) selectVersion(first.dataset.version, first);
-}
+            const grouped = {};
+            versions.forEach(v => {
+                const maj = v.split('.')[0];
+                (grouped[maj] = grouped[maj] || []).push(v);
+            });
 
-function selectVersion(v, el) {
-    selectedVersion = v;
-    customVersionConfirmed = false;
-    document.getElementById('custom-input').value = '';
-    document.getElementById('custom-input').classList.remove('confirmed');
-    document.querySelectorAll('.version-chip').forEach(c => c.classList.remove('selected'));
-    el.classList.add('selected');
-}
+            const majors = Object.keys(grouped).sort((a, b) => b - a);
 
-// ── PILL GROUPS ───────────────────────────────────────────────────────────────
-document.getElementById('os-group').addEventListener('click', e => {
-    const pill = e.target.closest('.pill');
-    if (!pill) return;
-    selectedOS = pill.dataset.os;
-    document.querySelectorAll('#os-group .pill').forEach(p => p.classList.remove('active'));
-    pill.classList.add('active');
-});
+            majors.forEach(maj => {
+                const block = document.createElement('div');
+                block.className = 'major-block';
 
-document.getElementById('edition-group').addEventListener('click', e => {
-    const pill = e.target.closest('.pill');
-    if (!pill) return;
-    selectedEdition = pill.dataset.edition;
-    document.querySelectorAll('#edition-group .pill').forEach(p => p.classList.remove('active'));
-    pill.classList.add('active');
-});
+                const title = document.createElement('div');
+                title.className = 'major-title';
+                title.setAttribute('data-v', maj + '.x');
+                title.textContent = 'Live ' + maj;
+                block.appendChild(title);
 
-// ── CUSTOM VERSION ────────────────────────────────────────────────────────────
-document.getElementById('use-custom-btn').addEventListener('click', () => {
-    const val = document.getElementById('custom-input').value.trim();
-    if (!val) { flashInput(); return; }
-    if (!/^\d+(\.\d+){0,2}$/.test(val)) { flashInput(); return; }
-    customVersionConfirmed = true;
-    selectedVersion = null;
-    document.querySelectorAll('.version-chip').forEach(c => c.classList.remove('selected'));
-    document.getElementById('custom-input').classList.add('confirmed');
-});
+                const grid = document.createElement('div');
+                grid.className = 'version-grid';
 
-function flashInput() {
-    const inp = document.getElementById('custom-input');
-    inp.style.borderColor = 'var(--accent)';
-    setTimeout(() => inp.style.borderColor = '', 600);
-}
+                grouped[maj].forEach(v => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'version-chip glow-btn spring';
+                    chip.dataset.version = v;
 
-// ── DETECT OS ─────────────────────────────────────────────────────────────────
-function detectOS() {
-    const ua = navigator.userAgent;
-    const badge = document.getElementById('detect-badge');
-    let os = 'windows', name = 'Windows';
+                    const label = document.createElement('span');
+                    label.textContent = v;
+                    chip.appendChild(label);
 
-    if (ua.includes('Macintosh')) {
-        os = 'mac_arm'; name = 'Apple Silicon Mac';
-    }
+                    chip.addEventListener('click', () => selectVersion(v, chip));
+                    grid.appendChild(chip);
+                });
 
-    selectedOS = os;
-    document.querySelectorAll('#os-group .pill').forEach(p => p.classList.remove('active'));
-    const target = document.querySelector(`#os-group .pill[data-os="${os}"]`);
-    if (target) target.classList.add('active');
-    badge.textContent = 'Detected: ' + name;
-}
+                block.appendChild(grid);
+                scroll.appendChild(block);
+            });
 
-// ── BUILD URL ─────────────────────────────────────────────────────────────────
-function buildURL(os, edition, version) {
-    let url = `https://cdn-downloads.ableton.com/channels/${version}/ableton_live_${edition}_${version}`;
-    if (os.startsWith('mac')) {
-        if (cmpVer(version, '11.0.12') > 0) {
-            url += '_universal.dmg';
-        } else {
-            url += '_64.dmg';
+            // Auto-select first
+            const first = scroll.querySelector('.version-chip');
+            if (first) selectVersion(first.dataset.version, first);
         }
-    } else {
-        url += '_64.zip';
-    }
-    return url;
-}
 
-// ── DOWNLOAD BUTTON ───────────────────────────────────────────────────────────
-document.getElementById('dl-btn').addEventListener('click', () => {
-    let version;
+        function selectVersion(v, el) {
+            selectedVersion = v;
+            customVersionConfirmed = false;
+            document.getElementById('custom-input').value = '';
+            document.getElementById('custom-input').classList.remove('confirmed');
+            document.querySelectorAll('.version-chip').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+        }
 
-    if (customVersionConfirmed) {
-        version = document.getElementById('custom-input').value.trim();
-    } else if (selectedVersion) {
-        version = selectedVersion;
-    } else {
-        flashInput();
-        return;
-    }
+        // ── PILL GROUPS ───────────────────────────────────────────────────────────────
+        document.getElementById('os-group').addEventListener('click', e => {
+            const pill = e.target.closest('.pill');
+            if (!pill) return;
+            selectedOS = pill.dataset.os;
+            document.querySelectorAll('#os-group .pill').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+        });
 
-    const url = buildURL(selectedOS, selectedEdition, version);
-    const editionDisplay = selectedEdition.charAt(0).toUpperCase() + selectedEdition.slice(1);
+        document.getElementById('edition-group').addEventListener('click', e => {
+            const pill = e.target.closest('.pill');
+            if (!pill) return;
+            selectedEdition = pill.dataset.edition;
+            document.querySelectorAll('#edition-group .pill').forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+        });
 
-    const resultBox  = document.getElementById('result-box');
-    const resultName = document.getElementById('result-name');
-    const resultLink = document.getElementById('result-link');
+        // ── CUSTOM VERSION ────────────────────────────────────────────────────────────
+        document.getElementById('use-custom-btn').addEventListener('click', () => {
+            const val = document.getElementById('custom-input').value.trim();
+            if (!val) { flashInput(); return; }
+            if (!/^\d+(\.\d+){0,2}$/.test(val)) { flashInput(); return; }
+            customVersionConfirmed = true;
+            selectedVersion = null;
+            document.querySelectorAll('.version-chip').forEach(c => c.classList.remove('selected'));
+            document.getElementById('custom-input').classList.add('confirmed');
+        });
 
-    resultName.textContent = `Ableton Live ${editionDisplay} ${version}`;
-    resultLink.href = url;
-    resultLink.textContent = url;
-    resultBox.classList.add('visible');
-    resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        function flashInput() {
+            const inp = document.getElementById('custom-input');
+            inp.style.borderColor = 'var(--primary)';
+            setTimeout(() => inp.style.borderColor = '', 600);
+        }
 
-    // open in new tab
-    window.open(url, '_blank', 'noopener');
-});
+        // ── DETECT OS ─────────────────────────────────────────────────────────────────
+        function detectOS() {
+            const ua = navigator.userAgent;
+            const badge = document.getElementById('detect-badge');
+            let os = 'windows', name = 'Windows';
 
-// ── INIT ──────────────────────────────────────────────────────────────────────
-buildVersionUI();
-detectOS();
+            if (ua.includes('Macintosh')) {
+                os = 'mac_arm';
+                name = 'Apple Silicon Mac';
+            }
 
-// Kinosaki-style cursor spotlight along card borders.
-document.querySelectorAll('.card').forEach(card => {
-    card.addEventListener('mousemove', e => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-    });
-});
-</script>
+            selectedOS = os;
+            document.querySelectorAll('#os-group .pill').forEach(p => p.classList.remove('active'));
+            const target = document.querySelector(`#os-group .pill[data-os="${os}"]`);
+            if (target) target.classList.add('active');
+            badge.textContent = 'Detected: ' + name;
+        }
 
+        // ── BUILD URL ─────────────────────────────────────────────────────────────────
+        function buildURL(os, edition, version) {
+            let url = `https://cdn-downloads.ableton.com/channels/${version}/ableton_live_${edition}_${version}`;
+            if (os.startsWith('mac')) {
+                if (cmpVer(version, '11.0.12') > 0) {
+                    url += '_universal.dmg';
+                } else {
+                    url += '_64.dmg';
+                }
+            } else {
+                url += '_64.zip';
+            }
+            return url;
+        }
+
+        // ── DOWNLOAD BUTTON ───────────────────────────────────────────────────────────
+        document.getElementById('dl-btn').addEventListener('click', () => {
+            let version;
+
+            if (customVersionConfirmed) {
+                version = document.getElementById('custom-input').value.trim();
+            } else if (selectedVersion) {
+                version = selectedVersion;
+            } else {
+                flashInput();
+                return;
+            }
+
+            const url = buildURL(selectedOS, selectedEdition, version);
+            const editionDisplay = selectedEdition.charAt(0).toUpperCase() + selectedEdition.slice(1);
+
+            const resultBox = document.getElementById('result-box');
+            const resultName = document.getElementById('result-name');
+            const resultLink = document.getElementById('result-link');
+
+            resultName.textContent = `Ableton Live ${editionDisplay} ${version}`;
+            resultLink.href = url;
+            resultLink.textContent = url;
+            resultBox.classList.add('visible');
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            window.open(url, '_blank', 'noopener');
+        });
+
+        // ── INIT ──────────────────────────────────────────────────────────────────────
+        buildVersionUI();
+        detectOS();
+
+        // ── KINOSAKI THEME SYSTEM (Theme Toggle, Wallpaper Toggle, Spotlights, Sakura) ──
+        (function () {
+            const root = document.documentElement;
+            const toggle = document.getElementById('themeToggle');
+            const wallpaperToggle = document.getElementById('wallpaperToggle');
+            const page = document.querySelector('.page');
+            const sakuraCanvas = document.getElementById('sakuraCanvas');
+            const iconMoon = document.getElementById('iconMoon');
+            const iconSun = document.getElementById('iconSun');
+            let theme = 'dark';
+
+            function applyTheme(mode) {
+                if (mode === 'light') {
+                    root.classList.add('light');
+                    iconMoon.classList.add('hidden');
+                    iconSun.classList.remove('hidden');
+                } else {
+                    root.classList.remove('light');
+                    iconSun.classList.add('hidden');
+                    iconMoon.classList.remove('hidden');
+                }
+            }
+
+            toggle.addEventListener('click', () => {
+                theme = theme === 'dark' ? 'light' : 'dark';
+                applyTheme(theme);
+            });
+            applyTheme(theme);
+
+            wallpaperToggle.addEventListener('click', () => {
+                const wallpaperOnly = document.body.classList.toggle('wallpaper-only');
+                page.classList.toggle('hidden', wallpaperOnly);
+                sakuraCanvas.classList.toggle('hidden', wallpaperOnly);
+                const label = wallpaperOnly ? 'Show cards' : 'Show wallpaper only';
+                wallpaperToggle.setAttribute('aria-label', label);
+                wallpaperToggle.setAttribute('title', label);
+            });
+
+            /* Border Spotlight on Cards */
+            document.querySelectorAll('.card').forEach((card) => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                    card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    card.style.setProperty('--mouse-x', '-999px');
+                    card.style.setProperty('--mouse-y', '-999px');
+                });
+            });
+
+            /* Cursor Glow Tracking on .glow-btn (delegated for dynamic version chips too) */
+            const updateBtnGlow = (e) => {
+                const btn = e.target.closest('.glow-btn');
+                if (!btn) return;
+                const rect = btn.getBoundingClientRect();
+                btn.style.setProperty('--btn-x', `${e.clientX - rect.left}px`);
+                btn.style.setProperty('--btn-y', `${e.clientY - rect.top}px`);
+            };
+            document.addEventListener('mouseover', updateBtnGlow);
+            document.addEventListener('mousemove', updateBtnGlow);
+
+            /* Sakura Falling Petals Rain System */
+            const ctx = sakuraCanvas.getContext('2d');
+            let width = (sakuraCanvas.width = window.innerWidth);
+            let height = (sakuraCanvas.height = window.innerHeight);
+
+            window.addEventListener('resize', () => {
+                width = sakuraCanvas.width = window.innerWidth;
+                height = sakuraCanvas.height = window.innerHeight;
+            });
+
+            const petals = [];
+            const TOTAL_PETALS = 38;
+            const petalColors = [
+                'rgba(255, 102, 178, ',
+                'rgba(232, 112, 186, ',
+                'rgba(245, 168, 214, ',
+                'rgba(255, 216, 240, '
+            ];
+
+            class Petal {
+                constructor() {
+                    this.init(true);
+                }
+                init(randomY = false) {
+                    this.x = Math.random() * (width + 100) - 50;
+                    this.y = randomY ? Math.random() * height : -20 - Math.random() * 50;
+                    this.size = Math.random() * 7 + 7;
+                    this.speedY = Math.random() * 1.2 + 0.9;
+                    this.speedX = Math.random() * 1.2 - 0.2;
+                    this.rotation = Math.random() * Math.PI * 2;
+                    this.rotationSpeed = (Math.random() - 0.5) * 0.025;
+                    this.flip = Math.random() * Math.PI;
+                    this.flipSpeed = Math.random() * 0.03 + 0.015;
+                    this.sway = Math.random() * Math.PI * 2;
+                    this.swaySpeed = Math.random() * 0.02 + 0.01;
+                    this.opacity = Math.random() * 0.45 + 0.35;
+                    this.colorBase = petalColors[Math.floor(Math.random() * petalColors.length)];
+                }
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX + Math.sin(this.sway) * 0.7;
+                    this.sway += this.swaySpeed;
+                    this.rotation += this.rotationSpeed;
+                    this.flip += this.flipSpeed;
+
+                    if (this.y > height + 20 || this.x > width + 60 || this.x < -60) {
+                        this.init();
+                    }
+                }
+                draw() {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.rotation);
+                    ctx.scale(1, Math.cos(this.flip));
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, -this.size);
+                    ctx.bezierCurveTo(this.size * 0.6, -this.size * 0.8, this.size * 0.8, 0, 0, this.size * 0.9);
+                    ctx.bezierCurveTo(-this.size * 0.8, 0, -this.size * 0.6, -this.size * 0.8, 0, -this.size);
+                    ctx.fillStyle = this.colorBase + this.opacity + ')';
+                    ctx.fill();
+
+                    ctx.restore();
+                }
+            }
+
+            for (let i = 0; i < TOTAL_PETALS; i++) {
+                petals.push(new Petal());
+            }
+
+            function animateSakura() {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < petals.length; i++) {
+                    petals[i].update();
+                    petals[i].draw();
+                }
+                requestAnimationFrame(animateSakura);
+            }
+
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                animateSakura();
+            }
+        })();
+    </script>
 </body>
 </html>
